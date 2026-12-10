@@ -5,6 +5,7 @@ import HowItWorks from "./sections/HowItWorks";
 import Navbar from "./sections/Navbar";
 import TopicStrip from "./sections/TopicStrip";
 import TwoSides from "./sections/TwoSides";
+import WhySkillSwap from "./sections/WhySkillSwap";
 
 /**
  * Public landing page ("/" when signed out, and "/welcome").
@@ -29,6 +30,7 @@ export default function LandingPage() {
           <Explore />
           <HowItWorks />
           <TwoSides />
+          <WhySkillSwap />
         </main>
       </div>
     </MotionConfig>
