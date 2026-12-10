@@ -2,7 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 // eslint-disable-next-line no-unused-vars -- used as <motion.div>; the lint config has no JSX member tracking
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRightIcon, ArrowsRightLeftIcon, Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
+import {
+  ArrowRightIcon,
+  ArrowsRightLeftIcon,
+  Bars3Icon,
+  MoonIcon,
+  SunIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
 import { AnimatedBackground } from "../../../components/motion-primitives/animated-background";
 import { cn } from "../../../lib/cn";
 import { navLinks } from "../content";
@@ -22,7 +29,42 @@ export function Logo({ className }) {
   );
 }
 
-export default function Navbar() {
+/**
+ * Light/dark switch. A toggle button: pressed = dark theme. The icon shows what a
+ * click gives you (moon in light, sun in dark) and turns as it swaps.
+ */
+function ThemeSwitch({ theme, onToggle }) {
+  const dark = theme === "dark";
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={dark}
+      aria-label="Dark theme"
+      title={dark ? "Switch to light theme" : "Switch to dark theme"}
+      className="inline-flex size-9 items-center justify-center overflow-hidden rounded-[10px] sm:size-10 text-ls-ink-2 transition-colors duration-200 ease-ls hover:bg-ls-mist hover:text-ls-ink"
+    >
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span
+          key={theme}
+          className="flex"
+          initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+          animate={{ opacity: 1, rotate: 0, scale: 1 }}
+          exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+          transition={{ duration: 0.3, ease: EASE }}
+        >
+          {dark ? (
+            <SunIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          ) : (
+            <MoonIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          )}
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  );
+}
+
+export default function Navbar({ theme, onToggleTheme }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const headerRef = useRef(null);
@@ -80,7 +122,7 @@ export default function Navbar() {
         scrolled || open ? "border-ls-line bg-ls-bg" : "border-transparent bg-ls-bg/0",
       )}
     >
-      <Container className="flex h-18 items-center justify-between gap-6">
+      <Container className="flex h-18 items-center justify-between gap-3 sm:gap-6">
         <Logo />
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -104,7 +146,8 @@ export default function Navbar() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <ThemeSwitch theme={theme} onToggle={onToggleTheme} />
           {/* Wrapped, because ButtonLink sets its own display (cn doesn't merge conflicting classes). */}
           <div className="hidden lg:block">
             <ButtonLink to="/login" variant="ghost" size="sm">
