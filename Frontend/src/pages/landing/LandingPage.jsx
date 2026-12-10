@@ -1,6 +1,7 @@
 import { MotionConfig } from "motion/react";
 import Hero from "./sections/Hero";
 import Navbar from "./sections/Navbar";
+import TopicStrip from "./sections/TopicStrip";
 
 /**
  * Public landing page ("/" when signed out, and "/welcome").
@@ -21,6 +22,7 @@ export default function LandingPage() {
         <Navbar />
         <main id="main" tabIndex={-1} className="outline-none">
           <Hero />
+          <TopicStrip />
         </main>
       </div>
     </MotionConfig>
