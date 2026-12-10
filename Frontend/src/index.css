@@ -1,5 +1,39 @@
 
 @import "tailwindcss";
+@import "./pages/landing/landing.css" layer(components);
+
+/*
+ * Landing page tokens (values in pages/landing/landing.css, scoped to .landing).
+ * Prefixed ls- so they never collide with the app's own colours.
+ */
+@theme inline {
+  --color-ls-bg: var(--ls-bg);
+  --color-ls-mist: var(--ls-mist);
+  --color-ls-card: var(--ls-card);
+  --color-ls-ink: var(--ls-ink);
+  --color-ls-ink-2: var(--ls-ink-2);
+  --color-ls-line: var(--ls-line);
+  --color-ls-primary: var(--ls-primary);
+  --color-ls-primary-hover: var(--ls-primary-hover);
+  --color-ls-on-primary: var(--ls-on-primary);
+  --color-ls-deep: var(--ls-deep);
+  --color-ls-on-deep: var(--ls-on-deep);
+  --color-ls-on-deep-2: var(--ls-on-deep-2);
+  --color-ls-sage: var(--ls-sage);
+  --color-ls-highlight: var(--ls-highlight);
+  --color-ls-on-highlight: var(--ls-on-highlight);
+  --font-display: var(--ls-font-display);
+  --radius-ls-control: 12px;
+  --radius-ls-card: 20px;
+  --radius-ls-panel: 28px;
+  --shadow-ls-float: var(--ls-shadow-float);
+  --ease-ls: var(--ls-ease);
+}
+
+:root {
+  --ls-font-display: "Schibsted Grotesk", var(--font-family-body);
+}
+
 
 body {
   margin: 0;
