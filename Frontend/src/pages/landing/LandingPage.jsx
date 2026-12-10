@@ -1,4 +1,5 @@
 import { MotionConfig } from "motion/react";
+import ClosingCta from "./sections/ClosingCta";
 import Explore from "./sections/Explore";
 import Faq from "./sections/Faq";
 import Hero from "./sections/Hero";
@@ -35,6 +36,7 @@ export default function LandingPage() {
           <WhySkillSwap />
           <Testimonials />
           <Faq />
+          <ClosingCta />
         </main>
       </div>
     </MotionConfig>
