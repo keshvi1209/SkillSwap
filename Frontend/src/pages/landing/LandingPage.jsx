@@ -1,4 +1,5 @@
 import { MotionConfig } from "motion/react";
+import Explore from "./sections/Explore";
 import Hero from "./sections/Hero";
 import Navbar from "./sections/Navbar";
 import TopicStrip from "./sections/TopicStrip";
@@ -23,6 +24,7 @@ export default function LandingPage() {
         <main id="main" tabIndex={-1} className="outline-none">
           <Hero />
           <TopicStrip />
+          <Explore />
         </main>
       </div>
     </MotionConfig>
