@@ -4,6 +4,7 @@ import Hero from "./sections/Hero";
 import HowItWorks from "./sections/HowItWorks";
 import Navbar from "./sections/Navbar";
 import TopicStrip from "./sections/TopicStrip";
+import TwoSides from "./sections/TwoSides";
 
 /**
  * Public landing page ("/" when signed out, and "/welcome").
@@ -27,6 +28,7 @@ export default function LandingPage() {
           <TopicStrip />
           <Explore />
           <HowItWorks />
+          <TwoSides />
         </main>
       </div>
     </MotionConfig>
