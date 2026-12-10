@@ -2,6 +2,7 @@ import { MotionConfig } from "motion/react";
 import ClosingCta from "./sections/ClosingCta";
 import Explore from "./sections/Explore";
 import Faq from "./sections/Faq";
+import Footer from "./sections/Footer";
 import Hero from "./sections/Hero";
 import HowItWorks from "./sections/HowItWorks";
 import Navbar from "./sections/Navbar";
@@ -38,6 +39,7 @@ export default function LandingPage() {
           <Faq />
           <ClosingCta />
         </main>
+        <Footer />
       </div>
     </MotionConfig>
   );
