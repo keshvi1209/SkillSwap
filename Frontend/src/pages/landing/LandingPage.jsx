@@ -3,6 +3,7 @@ import Explore from "./sections/Explore";
 import Hero from "./sections/Hero";
 import HowItWorks from "./sections/HowItWorks";
 import Navbar from "./sections/Navbar";
+import Testimonials from "./sections/Testimonials";
 import TopicStrip from "./sections/TopicStrip";
 import TwoSides from "./sections/TwoSides";
 import WhySkillSwap from "./sections/WhySkillSwap";
@@ -31,6 +32,7 @@ export default function LandingPage() {
           <HowItWorks />
           <TwoSides />
           <WhySkillSwap />
+          <Testimonials />
         </main>
       </div>
     </MotionConfig>
