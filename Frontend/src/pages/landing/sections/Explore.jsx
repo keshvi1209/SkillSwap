@@ -89,7 +89,7 @@ function SessionCard({ session }) {
         ))}
         <span
           aria-hidden="true"
-          className="flex flex-1 items-center justify-center gap-1 rounded-br-[19px] font-semibold text-ls-primary transition-colors duration-300 group-hover:bg-ls-sage"
+          className="flex flex-1 items-center justify-center gap-1 font-semibold text-ls-primary transition-colors duration-300 group-hover:bg-ls-sage"
         >
           Book
           <ArrowRightIcon className="size-3.5 transition-transform duration-300 ease-ls group-hover:translate-x-0.5" strokeWidth={2} />

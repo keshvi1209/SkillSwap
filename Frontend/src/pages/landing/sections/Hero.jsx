@@ -43,7 +43,7 @@ function Slot({ label, booked }) {
         "relative flex flex-1 items-center justify-center gap-1 whitespace-nowrap border-s border-dashed border-ls-line px-1 py-2.5 text-center text-[12.5px] font-medium first:border-s-0",
         "transition-colors duration-300 ease-ls",
         booked
-          ? "z-10 rounded-b-[10px] border-transparent bg-ls-highlight font-semibold text-ls-on-highlight shadow-ls-float"
+          ? "z-10 border-transparent bg-ls-highlight font-semibold text-ls-on-highlight shadow-ls-float"
           : "text-ls-ink-2",
       )}
       animate={booked ? { x: 6, y: 14, rotate: 6 } : { x: 0, y: 0, rotate: 0 }}
