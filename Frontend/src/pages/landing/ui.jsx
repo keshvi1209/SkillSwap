@@ -25,10 +25,13 @@ export function Reveal({ as = "div", delay = 0, className, children, ...rest }) 
   );
 }
 
-/** Page-width wrapper: 1200px content with 16 / 24 / 32px gutters. */
+/**
+ * Page-width wrapper: up to 1600px wide, with 16 / 24 / 40 / 56px gutters.
+ * Phone and tablet gutters match TabList's edge bleed (-mx-4 / -mx-6).
+ */
 export function Container({ as: Tag = "div", className, children, ...rest }) {
   return (
-    <Tag className={cn("mx-auto w-full max-w-[1232px] px-4 sm:px-6 lg:px-8", className)} {...rest}>
+    <Tag className={cn("mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-14", className)} {...rest}>
       {children}
     </Tag>
   );

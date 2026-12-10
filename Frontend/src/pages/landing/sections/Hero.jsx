@@ -151,7 +151,7 @@ export default function Hero() {
 
           <h1
             id="hero-title"
-            className="mt-6 font-display text-[clamp(2.625rem,4vw+1rem,4.5rem)] font-bold leading-[1.02] tracking-[-0.04em] text-ls-ink"
+            className="mt-6 font-display text-[clamp(2.625rem,4vw+1rem,5.5rem)] font-bold leading-[1.02] tracking-[-0.04em] text-ls-ink"
           >
             {hero.titleLines.map((line, i) => (
               <TextEffect
