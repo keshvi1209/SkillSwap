@@ -25,6 +25,13 @@
   --ls-on-highlight: #121614;
 
   --ls-shadow-float: 0 1px 2px rgb(18 22 20 / 0.05), 0 18px 40px -18px rgb(18 22 20 / 0.24);
+  /* Resting shadows for cards and panels. Darker in dark mode, where a pale shadow disappears. */
+  --ls-shadow-card:
+    0 1px 3px light-dark(rgb(18 22 20 / 0.1), rgb(0 0 0 / 0.5)),
+    0 14px 32px -10px light-dark(rgb(18 22 20 / 0.24), rgb(0 0 0 / 0.75));
+  --ls-shadow-panel:
+    0 4px 10px light-dark(rgb(18 22 20 / 0.08), rgb(0 0 0 / 0.45)),
+    0 36px 72px -24px light-dark(rgb(18 22 20 / 0.38), rgb(0 0 0 / 0.85));
   --ls-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   background: var(--ls-bg);

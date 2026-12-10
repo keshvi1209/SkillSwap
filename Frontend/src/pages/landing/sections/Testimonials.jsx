@@ -38,7 +38,7 @@ function QuoteCard({ item, lead = false }) {
   return (
     <figure
       className={cn(
-        "flex w-full flex-col overflow-hidden rounded-ls-card border",
+        "flex w-full flex-col overflow-hidden rounded-ls-card border shadow-ls-card",
         lead ? "border-transparent bg-ls-mist" : "border-ls-line bg-ls-card",
       )}
     >

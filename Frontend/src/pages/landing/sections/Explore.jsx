@@ -36,7 +36,7 @@ function SessionCard({ session }) {
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col rounded-ls-card border border-ls-line bg-ls-card",
+        "group relative flex h-full flex-col rounded-ls-card border border-ls-line bg-ls-card shadow-ls-card",
         "transition-[translate,border-color,box-shadow] duration-300 ease-ls",
         "hover:-translate-y-1 hover:border-ls-primary/40 hover:shadow-ls-float motion-reduce:hover:translate-y-0",
         "has-[a:focus-visible]:border-ls-primary has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ls-primary/30",
@@ -89,7 +89,7 @@ function SessionCard({ session }) {
         ))}
         <span
           aria-hidden="true"
-          className="flex flex-1 items-center justify-center gap-1 font-semibold text-ls-primary transition-colors duration-300 group-hover:bg-ls-sage"
+          className="flex flex-1 items-center justify-center gap-1 rounded-br-[9px] font-semibold text-ls-primary transition-colors duration-300 group-hover:bg-ls-sage"
         >
           Book
           <ArrowRightIcon className="size-3.5 transition-transform duration-300 ease-ls group-hover:translate-x-0.5" strokeWidth={2} />

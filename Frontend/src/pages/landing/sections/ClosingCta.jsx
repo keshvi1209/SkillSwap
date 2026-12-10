@@ -15,7 +15,7 @@ export default function ClosingCta() {
   return (
     <section aria-labelledby="cta-title" className="bg-ls-bg pb-16 lg:pb-24">
       <Container>
-        <Reveal className="ls-on-deep-surface relative isolate overflow-hidden rounded-ls-panel bg-ls-deep px-6 pb-40 pt-20 text-center sm:px-12 sm:pb-44 lg:pb-52 lg:pt-28">
+        <Reveal className="ls-on-deep-surface relative isolate overflow-hidden rounded-ls-panel bg-ls-deep px-6 shadow-ls-panel pb-40 pt-20 text-center sm:px-12 sm:pb-44 lg:pb-52 lg:pt-28">
           <LayeredSteps
             className="absolute inset-x-0 bottom-0 -z-10 h-28 w-full sm:h-32 lg:h-40 text-ls-on-deep-2"
             opacities={[0.06, 0.1, 0.15]}

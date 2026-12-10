@@ -169,7 +169,7 @@ function Step({ step, isLast }) {
           {step.title}
         </h3>
         <p className="mt-3 max-w-[36rem] text-[17px] leading-relaxed text-ls-ink-2">{step.body}</p>
-        <div aria-hidden="true" className="mt-6 rounded-ls-card border border-ls-line bg-ls-card p-5 sm:p-6">
+        <div aria-hidden="true" className="mt-6 rounded-ls-card border border-ls-line bg-ls-card p-5 shadow-ls-card sm:p-6">
           <Demo />
         </div>
       </Reveal>

@@ -43,7 +43,7 @@ function Slot({ label, booked }) {
         "relative flex flex-1 items-center justify-center gap-1 whitespace-nowrap border-s border-dashed border-ls-line px-1 py-2.5 text-center text-[12.5px] font-medium first:border-s-0",
         "transition-colors duration-300 ease-ls",
         booked
-          ? "z-10 border-transparent bg-ls-highlight font-semibold text-ls-on-highlight shadow-ls-float"
+          ? "z-10 rounded-b-[6px] border-transparent bg-ls-highlight font-semibold text-ls-on-highlight shadow-ls-float"
           : "text-ls-ink-2",
       )}
       animate={booked ? { x: 6, y: 14, rotate: 6 } : { x: 0, y: 0, rotate: 0 }}
@@ -111,7 +111,7 @@ function NoticeBoard() {
     <div
       role="img"
       aria-label={heroBoardLabel}
-      className="relative isolate min-h-[540px] overflow-hidden rounded-ls-panel bg-ls-sage sm:min-h-[500px] lg:min-h-[548px]"
+      className="relative isolate min-h-[540px] overflow-hidden rounded-ls-panel bg-ls-sage shadow-ls-panel sm:min-h-[500px] lg:min-h-[548px]"
     >
       <LayeredSteps className="absolute inset-x-0 bottom-0 h-[54%] w-full text-ls-primary" />
 

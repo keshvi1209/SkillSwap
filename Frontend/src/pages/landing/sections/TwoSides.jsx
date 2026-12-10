@@ -21,7 +21,7 @@ function Board({ children }) {
   return (
     <div
       aria-hidden="true"
-      className="flex min-h-[380px] items-center justify-center rounded-ls-panel bg-ls-sage p-5 sm:min-h-[440px] sm:p-10"
+      className="flex min-h-[380px] items-center justify-center rounded-ls-panel bg-ls-sage p-5 shadow-ls-panel sm:min-h-[440px] sm:p-10"
     >
       {children}
     </div>

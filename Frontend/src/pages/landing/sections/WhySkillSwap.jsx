@@ -27,7 +27,7 @@ function Tile({ tile, picture, deep = false, delay = 0, className }) {
     <Reveal delay={delay} className={cn("flex", className)}>
       <article
         className={cn(
-          "flex w-full flex-col gap-7 rounded-ls-card p-6 sm:p-7",
+          "flex w-full flex-col gap-7 rounded-ls-card p-6 shadow-ls-card sm:p-7",
           deep ? "bg-ls-deep" : "border border-ls-line bg-ls-card",
         )}
       >
@@ -141,7 +141,7 @@ function WeekPicture() {
 
 function MeetPicture() {
   return (
-    <div className="w-full border border-ls-line bg-ls-bg p-4">
+    <div className="w-full rounded-[8px] border border-ls-line bg-ls-bg p-4">
       <div className="flex gap-3">
         <span className="w-1 shrink-0 rounded-full bg-ls-primary" />
         <div className="min-w-0">
@@ -186,7 +186,7 @@ function ModesPicture() {
         <span
           key={label}
           className={cn(
-            "flex items-center gap-3 border px-3 py-2.5",
+            "flex items-center gap-3 rounded-[8px] border px-3 py-2.5",
             selected ? "border-ls-primary bg-ls-sage" : "border-ls-line bg-ls-bg",
           )}
         >
@@ -215,7 +215,7 @@ function ProofPicture() {
   return (
     <div className="flex w-full flex-col gap-2">
       {files.map(({ name, size, icon: Icon }) => (
-        <span key={name} className="flex items-center gap-3 border border-ls-line bg-ls-bg px-3 py-2.5">
+        <span key={name} className="flex items-center gap-3 rounded-[8px] border border-ls-line bg-ls-bg px-3 py-2.5">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-ls-sage text-ls-primary">
             <Icon className="size-[18px]" />
           </span>
@@ -223,7 +223,7 @@ function ProofPicture() {
           <span className="shrink-0 text-[13px] text-ls-ink-2">{size}</span>
         </span>
       ))}
-      <span className="flex items-center justify-center gap-2 border border-dashed border-ls-line px-3 py-2.5 text-[13px] font-medium text-ls-ink-2">
+      <span className="flex items-center justify-center gap-2 rounded-[8px] border border-dashed border-ls-line px-3 py-2.5 text-[13px] font-medium text-ls-ink-2">
         <ArrowUpTrayIcon className="size-4" />
         Add a file
       </span>

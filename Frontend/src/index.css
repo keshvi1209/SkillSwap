@@ -24,10 +24,12 @@
   --color-ls-on-highlight: var(--ls-on-highlight);
   --font-display: var(--ls-font-display);
   --radius-ls-control: 12px;
-  /* Cards and panels are square-cornered; controls keep their rounding. */
-  --radius-ls-card: 0px;
-  --radius-ls-panel: 0px;
+  /* Cards and panels: a small, restrained curve. */
+  --radius-ls-card: 10px;
+  --radius-ls-panel: 16px;
   --shadow-ls-float: var(--ls-shadow-float);
+  --shadow-ls-card: var(--ls-shadow-card);
+  --shadow-ls-panel: var(--ls-shadow-panel);
   --ease-ls: var(--ls-ease);
 }
 
