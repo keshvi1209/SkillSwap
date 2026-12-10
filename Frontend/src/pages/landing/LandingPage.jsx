@@ -1,0 +1,28 @@
+import { MotionConfig } from "motion/react";
+import Hero from "./sections/Hero";
+import Navbar from "./sections/Navbar";
+
+/**
+ * Public landing page ("/" when signed out, and "/welcome").
+ * Design tokens: ./landing.css (scoped to .landing), mapped to Tailwind in src/index.css.
+ * Copy and sample data: ./content.js. One file per section in ./sections.
+ */
+export default function LandingPage() {
+  return (
+    // Respect the OS "reduce motion" setting for every animation on the page.
+    <MotionConfig reducedMotion="user">
+      <div className="landing min-h-dvh overflow-x-clip">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-ls-control focus:bg-ls-primary focus:px-4 focus:py-2.5 focus:font-semibold focus:text-ls-on-primary"
+        >
+          Skip to content
+        </a>
+        <Navbar />
+        <main id="main" tabIndex={-1} className="outline-none">
+          <Hero />
+        </main>
+      </div>
+    </MotionConfig>
+  );
+}
