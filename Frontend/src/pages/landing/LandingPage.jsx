@@ -1,5 +1,6 @@
 import { MotionConfig } from "motion/react";
 import Explore from "./sections/Explore";
+import Faq from "./sections/Faq";
 import Hero from "./sections/Hero";
 import HowItWorks from "./sections/HowItWorks";
 import Navbar from "./sections/Navbar";
@@ -33,6 +34,7 @@ export default function LandingPage() {
           <TwoSides />
           <WhySkillSwap />
           <Testimonials />
+          <Faq />
         </main>
       </div>
     </MotionConfig>
