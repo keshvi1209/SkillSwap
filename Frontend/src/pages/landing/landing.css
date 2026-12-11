@@ -1,0 +1,72 @@
+/*
+ * Landing page design tokens. Values live here, scoped to `.landing`, so the
+ * signed-in app keeps its Astryx theme. index.css maps them to Tailwind
+ * utilities (bg-ls-primary, text-ls-ink-2, rounded-ls-card, font-display …).
+ *
+ * Palette: white ground, evergreen brand, highlighter yellow for "booked/important".
+ * Each colour is light-dark(light, dark); every text pairing passes WCAG AA.
+ */
+.landing {
+  --ls-bg: light-dark(#ffffff, #0c1310);
+  --ls-mist: light-dark(#f2f5f1, #101915);
+  --ls-card: light-dark(#ffffff, #14201a);
+  --ls-ink: light-dark(#121614, #ecf1ed);
+  --ls-ink-2: light-dark(#525b56, #9aa8a0);
+  --ls-line: light-dark(#e3e7e2, #22302a);
+  --ls-primary: light-dark(#11624f, #5fcca8);
+  --ls-primary-hover: light-dark(#0d5142, #7fd9ba);
+  --ls-on-primary: light-dark(#ffffff, #06201a);
+  --ls-deep: #0b3f33;
+  /* Text on the deep evergreen panels (same in both themes; 10.4:1 and 7:1). */
+  --ls-on-deep: #eaf2ee;
+  --ls-on-deep-2: #a9cfc0;
+  --ls-sage: light-dark(#dcede3, #173029);
+  --ls-highlight: light-dark(#ffd84d, #f2cc45);
+  --ls-on-highlight: #121614;
+
+  --ls-shadow-float: 0 1px 2px rgb(18 22 20 / 0.05), 0 18px 40px -18px rgb(18 22 20 / 0.24);
+  /* Resting shadows for cards and panels. Darker in dark mode, where a pale shadow disappears. */
+  --ls-shadow-card:
+    0 1px 3px light-dark(rgb(18 22 20 / 0.1), rgb(0 0 0 / 0.5)),
+    0 14px 32px -10px light-dark(rgb(18 22 20 / 0.24), rgb(0 0 0 / 0.75));
+  --ls-shadow-panel:
+    0 4px 10px light-dark(rgb(18 22 20 / 0.08), rgb(0 0 0 / 0.45)),
+    0 36px 72px -24px light-dark(rgb(18 22 20 / 0.38), rgb(0 0 0 / 0.85));
+  --ls-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background: var(--ls-bg);
+  color: var(--ls-ink);
+  font-family: var(--font-family-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Anchor links land below the sticky 72px navbar. */
+html:has(.landing) {
+  scroll-padding-top: 88px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+}
+
+.landing :focus-visible {
+  outline: 2px solid var(--ls-primary);
+  outline-offset: 3px;
+}
+
+/* On the deep evergreen panels the primary ring would vanish; use the light text colour. */
+.landing .ls-on-deep-surface :focus-visible {
+  outline-color: var(--ls-on-deep);
+}
+
+/* Headings in the display face, with tight tracking that loosens as size drops. */
+.landing h1,
+.landing h2,
+.landing h3 {
+  font-family: var(--ls-font-display);
+  color: var(--ls-ink);
+  text-wrap: balance;
+}
