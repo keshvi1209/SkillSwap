@@ -1,157 +1,110 @@
-import { StrictMode, useEffect } from "react";
-import { createRoot } from "react-dom/client";
-import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
-import { jwtDecode } from "jwt-decode";
+// Global CSS first: it declares the cascade-layer order every other stylesheet relies on.
 import "./index.css";
-import EditCanteach from "./components/skills/Editcanteachskill.jsx";
-import { toast } from "react-toastify";
-import Login from "./pages/auth/Loginpage.jsx";
-import Signup from "./pages/auth/Signuppage.jsx";
-import Entrypage from "./pages/home/Entrypage.jsx";
-import ProfilePage from "./pages/profile/ProfilePage.jsx";
-import TeachSkillsPage from "./pages/skills/TeachSkillsPage.jsx";
-import LearnSkillsPage from "./pages/skills/LearnSkillsPage.jsx";
-import Preference from "./pages/profile/PreferencePage.jsx";
-import HomePage from "./pages/home/HomePage.jsx";
-import App from "./App.jsx";
+
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import ThemeModeProvider from "./components/theme/ThemeModeProvider";
+import { LinkProvider } from "@astryxdesign/core/Link";
+import { LayerProvider } from "@astryxdesign/core/Layer";
+import { themes, defaultThemeSlug } from "./astryx-themes";
+import RouterLink from "./lib/RouterLink";
 import { AuthProvider, useAuth } from "./context/AuthContext";
-import UserDetail from "./pages/profile/UserDetail.jsx";
-import RequestDetails from "./components/requests/RequestDetail.jsx";
-import ReceivedRequests from "./components/requests/ReceivedRequests.jsx";
-import AvailabilityPage from "./pages/profile/AvailabilityPage.jsx";
-import ScheduleCalendar from "./components/booking/ScheduleCalendar.jsx";
-import ProtectedRoute from "./ProtectedRoute.jsx";
-import {
-  connectSocket,
-  disconnectSocket,
-} from "./components/socket/socketService.js";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import Chatpage from "./pages/chat/ChatPage.jsx";
-import HistoryPage from "./pages/history/HistoryPage.jsx";
-import NotFound from "./pages/Not-found.jsx";
-import PublicRoute from "./PublicRoute.jsx";
-function AuthInitializer({ children }) {
-  const { user, setUser } = useAuth();
-  const navigate = useNavigate();
+import AppLayout from "./components/layout/AppLayout";
+import LandingPage from "./pages/landing/LandingPage";
+import LoginPage from "./pages/auth/LoginPage";
+import SignupPage from "./pages/auth/SignupPage";
+import OnboardingPage from "./pages/onboarding/OnboardingPage";
+import HomePage from "./pages/home/HomePage";
+import MySkillsPage from "./pages/skills/MySkillsPage";
+import EditSkillPage from "./pages/skills/EditSkillPage";
+import ProfilePage from "./pages/profile/ProfilePage";
+import UserProfilePage from "./pages/profile/UserProfilePage";
+import AvailabilityPage from "./pages/profile/AvailabilityPage";
+import RequestsPage from "./pages/requests/RequestsPage";
+import RequestDetailPage from "./pages/requests/RequestDetailPage";
+import ChatPage from "./pages/chat/ChatPage";
+import SchedulePage from "./pages/schedule/SchedulePage";
+import SessionsPage from "./pages/history/HistoryPage";
+import NotFound from "./pages/Not-found";
 
-  useEffect(() => {
-    // Check if token already exists in localStorage (from login or OAuth callback)
-    const token = localStorage.getItem("token");
-    if (token) {
-      try {
-        const decoded = jwtDecode(token);
-        setUser({
-          id: decoded.id,
-          name: decoded.name,
-          email: decoded.email,
-        });
-      } catch (err) {
-        console.error("Token decoding failed", err);
-        localStorage.removeItem("token");
-        setUser(null);
-      }
-    }
-  }, [setUser]);
+/** "/" is the public landing page when signed out and the app (with its shell) when signed in. */
+function RootGate() {
+  const { user } = useAuth();
+  const { pathname, search } = useLocation();
+  if (user) return <AppLayout />;
+  if (pathname === "/") return <LandingPage />;
+  return <Navigate to={`/login?next=${encodeURIComponent(pathname + search)}`} replace />;
+}
 
-  useEffect(() => {
-    const email = user?.email || localStorage.getItem("email");
-    let socket;
-
-    if (email) {
-      socket = connectSocket(email);
-
-      // 🔥 LISTENER: This runs when someone sends YOU a message
-      socket.on("receive_message", (data) => {
-        console.log("Message received:", data.fromName, data.message);
-
-        const isChatPage = window.location.pathname.startsWith("/chat");
-        if (!window.location.href.includes(data.fromEmail)) {
-          console.log("🔔 Showing toast for:", data.fromName);
-          toast.info(
-            <div>
-              <p>Message from {data.fromName}</p>
-              {/* <p style={{ fontSize: '12px', margin: '5px 0' }}>{data.message.substring(0, 40)}...</p> */}
-              <button
-                onClick={() => navigate("/chat")}
-                style={{
-                  background: "#007bff",
-                  color: "white",
-                  border: "none",
-                  padding: "2px 8px",
-                  borderRadius: "4px",
-                  cursor: "pointer",
-
-                  marginTop: "4px",
-                }}
-              >
-                View message
-              </button>
-            </div>,
-            {
-              position: "bottom-right",
-              autoClose: 5000,
-              closeOnClick: false,
-              pauseOnHover: true,
-              draggable: true,
-              icon: false,
-            },
-          );
-        } else {
-          console.log(
-            "🔕 Suppressing toast because user is on chat page for:",
-            data.fromEmail,
-          );
-        }
-      });
-    }
-
-    // Cleanup: Remove listener and disconnect on unmount or when user changes
-    return () => {
-      if (socket) {
-        socket.off("receive_message");
-      }
-      disconnectSocket();
-    };
-  }, [user]);
-
+function RequireAuth({ children }) {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  if (!user) return <Navigate to={`/login?next=${encodeURIComponent(pathname)}`} replace />;
   return children;
+}
+
+function PublicOnly({ children }) {
+  const { user } = useAuth();
+  return user ? <Navigate to="/" replace /> : children;
+}
+
+// Older links passed ids through router state; send them to the URL-based routes.
+function LegacyUserDetail() {
+  const id = useLocation().state?.user;
+  return <Navigate to={id ? `/users/${id}` : "/profile"} replace />;
+}
+
+function LegacyEditSkill() {
+  const id = useLocation().state?.id;
+  return <Navigate to={id ? `/skills/${id}/edit` : "/app"} replace />;
+}
+
+function LegacyRequestDetail() {
+  const { id } = useParams();
+  return <Navigate to={`/requests/${id}`} replace />;
 }
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <AuthInitializer>
-          <ToastContainer
-            position="bottom-right"
-            theme="dark"
-            style={{ zIndex: 9999 }}
-          />
-          <Routes>
-            <Route element={<PublicRoute />}>
-              <Route path="/signup" element={<Signup />} />
-              <Route path="/login" element={<Login />} />
-            </Route>
-            <Route element={<ProtectedRoute />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/editcanteach" element={<EditCanteach />} />
-              <Route path="/teach" element={<TeachSkillsPage />} />
-              <Route path="/learn" element={<LearnSkillsPage />} />
-              <Route path="/app" element={<App />} />
-              <Route path="/userdetail" element={<UserDetail />} />
-              <Route path="/RequestDetails/:id" element={<RequestDetails />} />
-              <Route path="/ReceivedRequests" element={<ReceivedRequests />} />
-              <Route path="/availability" element={<AvailabilityPage />} />
-              <Route path="/schedule-calendar" element={<ScheduleCalendar />} />
-              <Route path="/chat" element={<Chatpage />} />
-              <Route path="/sessions" element={<HistoryPage />} />
-            </Route>
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </AuthInitializer>
-      </AuthProvider>
-    </BrowserRouter>
+    <ThemeModeProvider theme={themes[defaultThemeSlug]}>
+      <LayerProvider toast={{ position: "bottom-end" }}>
+        <BrowserRouter>
+          <LinkProvider component={RouterLink}>
+            <AuthProvider>
+              <Routes>
+                <Route path="/welcome" element={<LandingPage />} />
+                <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
+                <Route path="/signup" element={<PublicOnly><SignupPage /></PublicOnly>} />
+                <Route path="/learn" element={<RequireAuth><OnboardingPage step="learn" /></RequireAuth>} />
+                <Route path="/teach" element={<RequireAuth><OnboardingPage step="teach" /></RequireAuth>} />
+
+                <Route path="/" element={<RootGate />}>
+                  <Route index element={<HomePage />} />
+                  <Route path="app" element={<MySkillsPage />} />
+                  <Route path="skills/:id/edit" element={<EditSkillPage />} />
+                  <Route path="profile" element={<ProfilePage />} />
+                  <Route path="users/:id" element={<UserProfilePage />} />
+                  <Route path="availability" element={<AvailabilityPage />} />
+                  <Route path="requests" element={<RequestsPage />} />
+                  <Route path="requests/:id" element={<RequestDetailPage />} />
+                  <Route path="chat" element={<ChatPage />} />
+                  <Route path="schedule" element={<SchedulePage />} />
+                  <Route path="sessions" element={<SessionsPage />} />
+
+                  <Route path="userdetail" element={<LegacyUserDetail />} />
+                  <Route path="editcanteach" element={<LegacyEditSkill />} />
+                  <Route path="ReceivedRequests" element={<Navigate to="/requests" replace />} />
+                  <Route path="RequestDetails/:id" element={<LegacyRequestDetail />} />
+                  <Route path="schedule-calendar" element={<Navigate to="/schedule" replace />} />
+                </Route>
+
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </AuthProvider>
+          </LinkProvider>
+        </BrowserRouter>
+      </LayerProvider>
+    </ThemeModeProvider>
   </StrictMode>,
 );
