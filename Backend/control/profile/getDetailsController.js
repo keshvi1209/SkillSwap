@@ -44,7 +44,8 @@ export const getusercompletedetails = async (req, res) => {
         path: "toLearn",
         select: "skill proficiency mode languages tags",
       })
-      .select("name email city state contact address canTeach toLearn ");
+      // Street address stays private: only the member themselves sees it (on /getupdateddetails).
+      .select("name email city state contact canTeach toLearn");
 
     if (!user) {
       return res.status(404).json({ error: "User not found" });
@@ -55,11 +56,8 @@ export const getusercompletedetails = async (req, res) => {
       _id: user._id,
       name: user.name,
       email: user.email,
-      // profilePic: user.profilePic || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80",
-      email: user.email,
       phone: user.contact || "Not provided",
-      location: `${user.city || ""}, ${user.state || ""}`.trim() || "Location not specified",
-      address: user.address || "",
+      location: [user.city, user.state].filter(Boolean).join(", "),
       // rating: 4.7, // You might want to calculate this dynamically
       // feedback: [], // You might want to fetch real feedback from another collection
       canTeach: user.canTeach || [],
