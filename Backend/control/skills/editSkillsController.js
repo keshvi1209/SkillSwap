@@ -1,4 +1,5 @@
 import Canteach from "../../model/skills/canteachskillsModel.js";
+import User from "../../model/user/user.js";
 
 export const getcanteachbyid = async (req, res) => {
   try {
@@ -60,6 +61,12 @@ export const putcanteachbyid = async (req, res) => {
       }
     } else {
       availability = null;
+    }
+
+    // Only the owner of a skill may change it.
+    const owner = await User.exists({ _id: req.user.id, canTeach: req.params.id });
+    if (!owner) {
+      return res.status(403).json({ message: "You can only edit your own skills." });
     }
 
     // ✅ Update DB
