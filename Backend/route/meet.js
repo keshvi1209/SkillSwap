@@ -3,6 +3,7 @@ import { google } from "googleapis";
 import authMiddleware from "../middleware/authMiddleware.js";
 import User from "../model/user/user.js";
 import Meeting from "../model/booking/meeting.js"; // 1. IMPORT THE MEETING MODEL
+import Booking from "../model/booking/Booking.js";
 
 const router = express.Router();
 
@@ -20,6 +21,7 @@ router.post("/schedule", async (req, res) => {
       studentEmail,
       studentId,
       skillName,
+      bookingId,
     } = req.body;
 
     const user = await User.findById(req.user.id);
@@ -79,7 +81,16 @@ router.post("/schedule", async (req, res) => {
       endTime: endTime,
       meetLink: response.data.hangoutLink,
       googleEventId: response.data.id,
+      bookingId,
     });
+
+    // Scheduling a request implies accepting it.
+    if (bookingId) {
+      await Booking.updateOne(
+        { _id: bookingId, teacherId: String(req.user.id) },
+        { status: "accepted" },
+      );
+    }
 
     console.log("✅ MongoDB Meeting Saved:", newMeeting._id);
 

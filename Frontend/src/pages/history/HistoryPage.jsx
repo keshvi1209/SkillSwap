@@ -1,317 +1,250 @@
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import {
-  Calendar,
-  Clock,
-  User,
-  Video,
-  CheckCircle,
-  ArrowRight,
-  Filter,
-  AlertCircle,
-} from "lucide-react";
-import api from "../../services/api";
+import { useEffect, useMemo, useState } from "react";
+import { CalendarDaysIcon } from "@heroicons/react/24/outline";
+import { Banner } from "@astryxdesign/core/Banner";
+import BrandButton from "../../components/brand/BrandButton";
+import { AppPage, PageIntro, SectionHeading } from "../../components/brand/AppPage";
+import WriteReviewDialog from "../../components/reviews/WriteReviewDialog";
 import { useAuth } from "../../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import api from "../../services/api";
+import TabList from "../landing/TabList";
+import SessionDialog from "../schedule/SessionDialog";
+import { toEvent } from "../schedule/scheduleData";
+import GiveAndTake from "./GiveAndTake";
+import NextUp from "./NextUp";
+import SessionRow from "./SessionRow";
+import { groupByMonth, plural } from "./sessionsData";
 
-import Header from "../../components/layout/Header";
+const PAGE_SIZE = 10;
 
-const HistoryPage = () => {
+/** The current time, refreshed every half minute so countdowns and "now" stay right. */
+function useNow(interval = 30_000) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), interval);
+    return () => clearInterval(id);
+  }, [interval]);
+  return now;
+}
+
+function Intro({ isLoading, upcoming, past }) {
+  if (isLoading) {
+    return <span className="inline-block h-[1em] w-72 max-w-full animate-pulse rounded bg-ls-mist align-middle" />;
+  }
+  if (upcoming === 0 && past === 0) {
+    return "Your sessions land here once a teacher sends a Meet link for an accepted request.";
+  }
+  const ahead = upcoming ? `${plural(upcoming, "session", "sessions")} coming up` : "Nothing coming up";
+  return `${ahead}, and ${plural(past, "finished session", "finished sessions")} so far.`;
+}
+
+function Placeholder({ className }) {
+  return <div className={`animate-pulse rounded-ls-panel bg-ls-mist ${className}`} />;
+}
+
+/**
+ * Sessions: the record of swaps. The next session on a big ticket, how much
+ * you've taught against learned, what else is booked, and a month-by-month log
+ * of finished sessions where you can rate the people who taught you.
+ */
+export default function SessionsPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
-  const [meetings, setMeetings] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState("all"); // 'all', 'upcoming', 'past'
+  const now = useNow();
+  const [events, setEvents] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [selected, setSelected] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const [shown, setShown] = useState(PAGE_SIZE);
+  // teacher id → your review ({ rating }), null if you haven't written one; missing while unknown.
+  const [reviews, setReviews] = useState({});
+  const [reviewing, setReviewing] = useState(null);
 
   useEffect(() => {
-    const fetchHistory = async () => {
-      try {
-        const res = await api.get("/meet/my-calendar");
-        setMeetings(res.data);
-      } catch (err) {
-        console.error("Failed to fetch history", err);
-      } finally {
-        setLoading(false);
-      }
+    let cancelled = false;
+    api
+      .get("/meet/my-calendar")
+      .then((res) => {
+        if (cancelled) return;
+        const list = Array.isArray(res.data) ? res.data : [];
+        setEvents(list.filter((m) => m.status !== "cancelled").map((m) => toEvent(m, user.id)));
+      })
+      .catch(() => !cancelled && setError("We couldn't load your sessions."))
+      .finally(() => !cancelled && setIsLoading(false));
+    return () => {
+      cancelled = true;
     };
+  }, [user.id]);
 
-    if (user) {
-      fetchHistory();
-    }
-  }, [user]);
+  const { upcoming, past } = useMemo(
+    () => ({
+      // Soonest first for what's coming; most recent first for what's done.
+      upcoming: events.filter((e) => e.end >= now).sort((a, b) => a.start - b.start),
+      past: events.filter((e) => e.end < now).sort((a, b) => b.start - a.start),
+    }),
+    [events, now],
+  );
 
-  const now = new Date();
-
-  const getStatus = (startTime, endTime) => {
-    const start = new Date(startTime);
-    const end = new Date(endTime);
-
-    if (now > end) return "completed";
-    if (now >= start && now <= end) return "ongoing";
-    return "upcoming";
-  };
-
-  const filteredMeetings = meetings
-    .filter((meeting) => {
-      const status = getStatus(meeting.startTime, meeting.endTime);
-      if (filter === "upcoming")
-        return status === "upcoming" || status === "ongoing";
-      if (filter === "past") return status === "completed";
-      return true;
-    })
-    .sort((a, b) => {
-      // Sort upcoming ascending, past descending
-      if (filter === "past") {
-        return new Date(a.startTime) - new Date(b.startTime);
-      }
-      return new Date(b.startTime) - new Date(a.startTime);
+  // Whether you've reviewed each person who taught you. One review per teacher.
+  const teacherIds = useMemo(
+    () => [...new Set(past.filter((e) => !e.teaching && e.other.id).map((e) => String(e.other.id)))],
+    [past],
+  );
+  const teacherKey = teacherIds.join(",");
+  useEffect(() => {
+    const missing = teacherKey ? teacherKey.split(",") : [];
+    if (missing.length === 0) return;
+    let cancelled = false;
+    Promise.allSettled(missing.map((id) => api.get(`/feedback/${id}`))).then((results) => {
+      if (cancelled) return;
+      const found = {};
+      results.forEach((result, i) => {
+        const list = result.status === "fulfilled" ? result.value.data?.feedbacks ?? [] : [];
+        const mine = list.find((f) => String(f.student?._id ?? f.student) === String(user.id));
+        // If loading failed, offer the button anyway: posting tells us if it's a duplicate.
+        found[missing[i]] = mine ? { rating: mine.rating } : null;
+      });
+      setReviews((prev) => ({ ...found, ...prev }));
     });
+    return () => {
+      cancelled = true;
+    };
+  }, [teacherKey, user.id]);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
+  const [next, ...later] = upcoming;
+  const filtered = past.filter((e) => filter === "all" || (filter === "taught" ? e.teaching : !e.teaching));
+  const groups = groupByMonth(filtered.slice(0, shown));
+  const toReview = teacherIds.filter((id) => reviews[id] === null).length;
 
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: { type: "spring", stiffness: 100 },
-    },
-  };
-
+  const countLabel = (text, count) => (
+    <span className="inline-flex items-center gap-2">
+      {text}
+      <span className="text-[13px] tabular-nums text-ls-ink-2">{count}</span>
+    </span>
+  );
+  const filters = [
+    { id: "all", label: countLabel("All", past.length) },
+    { id: "taught", label: countLabel("Taught", past.filter((e) => e.teaching).length) },
+    { id: "learned", label: countLabel("Learned", past.filter((e) => !e.teaching).length) },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-950">
-      <Header />
+    <AppPage>
+      <PageIntro
+        eyebrow="Swaps"
+        title="Sessions"
+        actions={
+          <BrandButton to="/schedule" variant="secondary" size="sm" icon={CalendarDaysIcon}>
+            Open calendar
+          </BrandButton>
+        }
+      >
+        <Intro isLoading={isLoading} upcoming={upcoming.length} past={past.length} />
+      </PageIntro>
 
-      {loading ? (
-        <LoadingState />
+      {error ? (
+        <Banner status="error" title={error} />
+      ) : isLoading ? (
+        <div className="flex flex-col gap-5">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <Placeholder className="h-[280px]" />
+            <Placeholder className="h-[280px]" />
+          </div>
+          <Placeholder className="h-20" />
+          <Placeholder className="h-20" />
+        </div>
       ) : (
         <>
-          <div className="pt-12 px-4 sm:px-6 lg:px-8 pb-12">
-            <div className="max-w-5xl mx-auto">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
-                <div>
-                  <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
-                    Session History
-                  </h1>
-                  <p className="text-gray-400">
-                    Track your learning journey and teaching sessions
-                  </p>
-                </div>
-
-                <div className="flex bg-gray-900/50 p-1 rounded-xl border border-white/10 backdrop-blur-sm self-start md:self-auto">
-                  {["all", "upcoming", "past"].map((f) => (
-                    <button
-                      key={f}
-                      onClick={() => setFilter(f)}
-                      className={`px-4 py-2 rounded-lg text-sm font-medium capitalize transition-all duration-300 ${
-                        filter === f
-                          ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/25"
-                          : "text-gray-400 hover:text-white hover:bg-white/5"
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {meetings.length === 0 ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-20 bg-gray-900/30 rounded-3xl border border-white/5"
-                >
-                  <div className="bg-gray-800/50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Calendar className="text-gray-500" size={32} />
-                  </div>
-                  <h3 className="text-xl font-semibold text-white mb-2">
-                    No sessions found
-                  </h3>
-                  <p className="text-gray-400 max-w-md mx-auto mb-6">
-                    You haven't scheduled any sessions yet. Connect with others
-                    to start learning or teaching!
-                  </p>
-                  <button
-                    onClick={() => navigate("/learn")}
-                    className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-medium transition-all"
-                  >
-                    Find Skills to Learn
-                  </button>
-                </motion.div>
-              ) : filteredMeetings.length === 0 ? (
-                <div className="text-center py-20 text-gray-400">
-                  <p>No {filter} sessions found.</p>
-                </div>
-              ) : (
-                <motion.div
-                  variants={containerVariants}
-                  initial="hidden"
-                  animate="visible"
-                  className="grid gap-4"
-                >
-                  {filteredMeetings.map((meet) => {
-                    const isTeacher = meet.teacherId?._id === user?.id;
-                    const otherParty = isTeacher
-                      ? meet.studentId
-                      : meet.teacherId;
-                    const status = getStatus(meet.startTime, meet.endTime);
-                    const isPast = status === "completed";
-
-                    return (
-                      <motion.div
-                        key={meet._id}
-                        variants={itemVariants}
-                        className={`relative overflow-hidden group rounded-2xl border transition-all duration-300 ${
-                          isPast
-                            ? "bg-gray-900/40 border-white/5 hover:border-white/10"
-                            : "bg-gray-900/80 border-indigo-500/30 hover:border-indigo-500/50 hover:shadow-lg hover:shadow-indigo-500/10"
-                        }`}
-                      >
-                        {/* Status Indicator Bar */}
-                        <div
-                          className={`absolute left-0 top-0 bottom-0 w-1.5 ${
-                            status === "completed"
-                              ? "bg-gray-700"
-                              : status === "ongoing"
-                                ? "bg-green-500 animate-pulse"
-                                : "bg-indigo-500"
-                          }`}
-                        />
-
-                        <div className="p-5 pl-7 flex flex-col md:flex-row gap-6 md:items-center justify-between">
-                          {/* Main Info */}
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
-                              <span
-                                className={`px-2.5 py-1 rounded-full text-xs font-bold tracking-wider uppercase ${
-                                  isTeacher
-                                    ? "bg-purple-500/10 text-purple-400 border border-purple-500/20"
-                                    : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                                }`}
-                              >
-                                {isTeacher ? "Teaching" : "Learning"}
-                              </span>
-                              <span
-                                className={`px-2.5 py-1 rounded-full text-xs font-bold tracking-wider uppercase ${
-                                  status === "completed"
-                                    ? "bg-gray-800 text-gray-400"
-                                    : status === "ongoing"
-                                      ? "bg-green-500/10 text-green-400 border border-green-500/20"
-                                      : "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20"
-                                }`}
-                              >
-                                {status}
-                              </span>
-                            </div>
-
-                            <h3 className="text-xl font-bold text-white mb-2 group-hover:text-indigo-300 transition-colors">
-                              {meet.skillName}
-                            </h3>
-
-                            <div className="flex flex-wrap items-center gap-4 text-sm text-gray-400">
-                              <div className="flex items-center gap-1.5">
-                                <Calendar size={14} className="text-gray-500" />
-                                {new Date(meet.startTime).toLocaleDateString(
-                                  undefined,
-                                  {
-                                    weekday: "short",
-                                    year: "numeric",
-                                    month: "short",
-                                    day: "numeric",
-                                  },
-                                )}
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <Clock size={14} className="text-gray-500" />
-                                {new Date(meet.startTime).toLocaleTimeString(
-                                  undefined,
-                                  { hour: "2-digit", minute: "2-digit" },
-                                )}
-                                {" - "}
-                                {new Date(meet.endTime).toLocaleTimeString(
-                                  undefined,
-                                  { hour: "2-digit", minute: "2-digit" },
-                                )}
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <User size={14} className="text-gray-500" />
-                                {otherParty?.name || "Unknown User"}
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Actions */}
-                          <div className="flex items-center gap-3">
-                            {meet.meetLink && !isPast && (
-                              <a
-                                href={meet.meetLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-semibold transition-all shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/40 hover:-translate-y-0.5"
-                              >
-                                <Video size={18} />
-                                Join Meeting
-                              </a>
-                            )}
-
-                            {isPast && (
-                              <div className="flex items-center gap-2 text-gray-500 px-4">
-                                <CheckCircle size={18} />
-                                <span>Completed</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </motion.div>
-              )}
-            </div>
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <NextUp event={next} now={now} onOpen={setSelected} />
+            <GiveAndTake past={past} />
           </div>
+
+          {later.length > 0 && (
+            <section aria-labelledby="later-heading" className="flex flex-col gap-5">
+              <SectionHeading id="later-heading" title="Also coming up" description="Soonest first." />
+              <ul className="flex flex-col gap-2.5">
+                {later.map((event) => (
+                  <SessionRow key={event.id} event={event} now={now} onOpen={setSelected} />
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section aria-labelledby="past-heading" className="flex flex-col gap-5">
+            <SectionHeading
+              id="past-heading"
+              title="Past sessions"
+              description={
+                past.length === 0
+                  ? undefined
+                  : toReview > 0
+                    ? `${plural(toReview, "teacher is", "teachers are")} waiting for your review. Reviews help the next learner choose.`
+                    : "Most recent first."
+              }
+            />
+            {past.length === 0 ? (
+              <p className="rounded-ls-card border border-dashed border-ls-line px-6 py-10 text-center text-[15px] text-ls-ink-2">
+                Finished sessions collect here, with a place to rate the people who taught you.
+              </p>
+            ) : (
+              <>
+                <TabList
+                  items={filters}
+                  active={filter}
+                  onChange={(id) => {
+                    setFilter(id);
+                    setShown(PAGE_SIZE);
+                  }}
+                  label="Show past sessions"
+                  idPrefix="past"
+                  panelId="past-panel"
+                />
+                <div id="past-panel" role="tabpanel" aria-labelledby={`past-tab-${filter}`} className="flex flex-col gap-8">
+                  {filtered.length === 0 ? (
+                    <p className="text-[15px] text-ls-ink-2">
+                      {filter === "taught" ? "You haven't taught a session yet." : "You haven't learned in a session yet."}
+                    </p>
+                  ) : (
+                    groups.map((group) => (
+                      <div key={group.key}>
+                        <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-ls-ink-2">
+                          {group.label}
+                        </h3>
+                        <ul className="flex flex-col gap-2.5">
+                          {group.events.map((event) => (
+                            <SessionRow
+                              key={event.id}
+                              event={event}
+                              now={now}
+                              isPast
+                              review={event.other.id ? reviews[String(event.other.id)] : undefined}
+                              onOpen={setSelected}
+                              onReview={setReviewing}
+                            />
+                          ))}
+                        </ul>
+                      </div>
+                    ))
+                  )}
+                  {filtered.length > shown && (
+                    <BrandButton variant="secondary" className="self-start" onClick={() => setShown((n) => n + PAGE_SIZE)}>
+                      Show {Math.min(PAGE_SIZE, filtered.length - shown)} more
+                    </BrandButton>
+                  )}
+                </div>
+              </>
+            )}
+          </section>
         </>
       )}
-    </div>
+
+      <SessionDialog event={selected} onClose={() => setSelected(null)} now={now} />
+      <WriteReviewDialog
+        teacher={reviewing ? { id: reviewing.other.id, name: reviewing.other.name || "your teacher" } : null}
+        skill={reviewing?.skill}
+        onClose={() => setReviewing(null)}
+        onPosted={(review) => setReviews((prev) => ({ ...prev, [String(reviewing.other.id)]: review }))}
+      />
+    </AppPage>
   );
-};
-
-const LoadingState = () => (
-  <div className="min-h-screen bg-gray-950 flex items-center justify-center relative overflow-hidden">
-    <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/20 to-purple-900/20" />
-    <div className="relative flex flex-col items-center gap-4">
-      <div className="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin" />
-      <p className="text-indigo-400 font-medium animate-pulse">
-        Loading Dashboard...
-      </p>
-    </div>
-  </div>
-);
-
-const ErrorState = () => (
-  <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-    <div className="text-center p-8 bg-red-500/10 border border-red-500/20 rounded-3xl backdrop-blur-md">
-      <AlertCircle size={48} className="text-red-400 mx-auto mb-4" />
-      <h3 className="text-xl font-bold text-white mb-2">
-        Something went wrong
-      </h3>
-      <button
-        onClick={() => window.location.reload()}
-        className="px-6 py-2 bg-red-500 text-white rounded-xl hover:bg-red-600 transition"
-      >
-        Try Again
-      </button>
-    </div>
-  </div>
-);
-
-
-export default HistoryPage;
+}

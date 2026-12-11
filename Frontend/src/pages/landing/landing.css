@@ -1,12 +1,13 @@
 /*
- * Landing page design tokens. Values live here, scoped to `.landing`, so the
- * signed-in app keeps its Astryx theme. index.css maps them to Tailwind
- * utilities (bg-ls-primary, text-ls-ink-2, rounded-ls-card, font-display …).
+ * Brand design tokens, first made for the landing page and now shared with the
+ * signed-in app's redesigned pages. index.css maps them to Tailwind utilities
+ * (bg-ls-primary, text-ls-ink-2, rounded-ls-card, font-display …).
  *
  * Palette: white ground, evergreen brand, highlighter yellow for "booked/important".
- * Each colour is light-dark(light, dark); every text pairing passes WCAG AA.
+ * Each colour is light-dark(light, dark), resolved where it is used, so it follows
+ * whichever colour scheme is in force there; every text pairing passes WCAG AA.
  */
-.landing {
+:root {
   --ls-bg: light-dark(#ffffff, #0c1310);
   --ls-mist: light-dark(#f2f5f1, #101915);
   --ls-card: light-dark(#ffffff, #14201a);
@@ -33,7 +34,9 @@
     0 4px 10px light-dark(rgb(18 22 20 / 0.08), rgb(0 0 0 / 0.45)),
     0 36px 72px -24px light-dark(rgb(18 22 20 / 0.38), rgb(0 0 0 / 0.85));
   --ls-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
+.landing {
   background: var(--ls-bg);
   color: var(--ls-ink);
   font-family: var(--font-family-body);

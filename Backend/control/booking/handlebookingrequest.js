@@ -17,14 +17,24 @@ export const updateBookingStatus = async (req, res) => {
   try {
     const { bookingId } = req.params;
     const { status } = req.body;
+    const userId = String(req.user.id);
 
-    const booking = await Booking.findByIdAndUpdate(
-      bookingId,
-      { status },
-      { new: true }
-    );
-
+    const booking = await Booking.findById(bookingId);
     if (!booking) return res.status(404).json({ message: "Booking not found" });
+
+    // The teacher accepts or declines; the student can withdraw a pending request.
+    const isTeacher = String(booking.teacherId) === userId;
+    const isStudent = String(booking.studentId) === userId;
+    const allowed =
+      (isTeacher && ["accepted", "rejected"].includes(status)) ||
+      (isStudent && status === "cancelled" && booking.status === "pending");
+
+    if (!allowed) {
+      return res.status(403).json({ message: "You can't change this request." });
+    }
+
+    booking.status = status;
+    await booking.save();
 
     res.status(200).json(booking);
   } catch (err) {

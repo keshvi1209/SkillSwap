@@ -1,10 +1,30 @@
+/*
+ * Global styles for SkillSwap, built on the Astryx design system.
+ *
+ * Load order matters: this file is the first stylesheet main.jsx imports, so the
+ * @layer line below fixes the cascade before any other CSS names a layer.
+ * Tailwind utilities come last, so a className on an Astryx component can
+ * deliberately override the component's defaults.
+ *
+ * The theme's own CSS (tokens + fonts) is imported by src/astryx-themes.js.
+ * Colours, radii and shadows come only from Astryx tokens: through the
+ * Tailwind bridge (text-secondary, bg-surface, border-border, rounded-lg …)
+ * or as var(--color-…) in the few vendor overrides at the bottom.
+ */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
 
-@import "tailwindcss";
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/core/tailwind-theme.css";
+/* Brand tokens and landing styles, layered so the utilities below still win. */
 @import "./pages/landing/landing.css" layer(components);
+@import "tailwindcss/utilities.css" layer(utilities);
 
 /*
- * Landing page tokens (values in pages/landing/landing.css, scoped to .landing).
- * Prefixed ls- so they never collide with the app's own colours.
+ * Brand tokens (values in pages/landing/landing.css, on :root; shared by the landing page and the app).
+ * Prefixed ls- so they never collide with the Astryx bridge above.
  */
 @theme inline {
   --color-ls-bg: var(--ls-bg);
@@ -37,128 +57,88 @@
   --ls-font-display: "Schibsted Grotesk", var(--font-family-body);
 }
 
-
-body {
-  margin: 0;
-  
-  font-family: 'Inter', 'Poppins', 'Roboto', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: white; 
-  color: #333;
-
+/*
+ * App brand surfaces (the signed-in frame). The deep evergreen is the same in
+ * light and dark mode, like the landing page's closing panel; text on it is
+ * --brand-on-deep (10.4:1) or --brand-on-deep-2 (7:1).
+ */
+:root {
+  --brand-deep: #0b3f33;
+  --brand-deep-raised: #0f4c3e;
+  --brand-on-deep: #eaf2ee;
+  --brand-on-deep-2: #a9cfc0;
+  --brand-mint: #5fcca8;
+  --brand-line-on-deep: rgb(234 242 238 / 0.12);
+  /* Light "paper" pinned on the deep panel (tickets, cards): fixed ink colours. */
+  --brand-paper: #f4f8f5;
+  --brand-ink: #121614;
+  --brand-ink-2: #525b56;
+  --brand-primary: #11624f;
+  --brand-sage: #dcede3;
+  --brand-perforation: #c5d5cc;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
-}
-html, body {
-  overflow-x: hidden;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-20px) rotate(5deg); }
-}
-
-@keyframes pulse-slow {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(1.05); }
+@theme inline {
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-deep-raised: var(--brand-deep-raised);
+  --color-brand-on-deep: var(--brand-on-deep);
+  --color-brand-on-deep-2: var(--brand-on-deep-2);
+  --color-brand-mint: var(--brand-mint);
+  --color-brand-line-on-deep: var(--brand-line-on-deep);
+  --color-brand-paper: var(--brand-paper);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-ink-2: var(--brand-ink-2);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-sage: var(--brand-sage);
+  --color-brand-perforation: var(--brand-perforation);
 }
 
-@keyframes rotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
+@layer components {
+  /* Soft accent wash used behind landing sections and the auth brand panel. */
+  .brand-wash {
+    background:
+      radial-gradient(60rem 30rem at 15% -10%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 60%),
+      radial-gradient(40rem 24rem at 95% 10%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 60%),
+      var(--color-background-body);
+  }
 
-@keyframes move {
-  0% { transform: translateY(0) translateX(0) rotate(0deg); }
-  25% { transform: translateY(-30px) translateX(20px) rotate(90deg); }
-  50% { transform: translateY(0) translateX(40px) rotate(180deg); }
-  75% { transform: translateY(30px) translateX(20px) rotate(270deg); }
-  100% { transform: translateY(0) translateX(0) rotate(360deg); }
-}
+  /* Dashboard hero card: accent glow in one corner, a faint dot grid across it. */
+  .brand-hero {
+    background:
+      radial-gradient(36rem 18rem at 100% 0%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 70%),
+      radial-gradient(28rem 16rem at 0% 100%, color-mix(in srgb, var(--color-accent) 6%, transparent), transparent 70%),
+      var(--color-background-card);
+  }
 
-@keyframes drift {
-  0% { transform: translateX(0) translateY(0); }
-  100% { transform: translateX(100px) translateY(50px); }
-}
+  .brand-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(color-mix(in srgb, var(--color-text-primary) 10%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
+    mask-image: linear-gradient(to left, black, transparent 70%);
+    pointer-events: none;
+  }
 
-@keyframes rotate-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
+  /* Slow horizontal marquee for the landing topic strip. */
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
 
-.animate-float {
-  animation: float 12s ease-in-out infinite;
-}
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
 
-.animate-pulse-slow {
-  animation: pulse-slow 8s ease-in-out infinite;
-}
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { animation: none; }
+  }
 
-.animate-rotate {
-  animation: rotate 25s linear infinite;
-}
-
-.animate-rotate-slow {
-  animation: rotate-slow 30s linear infinite;
-}
-
-.animate-move {
-  animation: move 18s ease-in-out infinite;
-}
-
-.animate-drift {
-  animation: drift 20s ease-in-out infinite alternate;
-}
-
-.animate-drift-reverse {
-  animation: drift 15s ease-in-out infinite alternate-reverse;
-}
-
-.animate-drift-delay {
-  animation: drift 18s ease-in-out infinite alternate;
-  animation-delay: 2s;
-}
-
-.clip-path-diamond {
-  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-}
-
-.clip-path-pentagon {
-  clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
-}
-
-.clip-path-hexagon {
-  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-}
-
-.skill-submit-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(108, 99, 255, 0.6);
-}
-
-/* Custom Scrollbar Logic */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 5px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.2); /* Faint Indigo */
-  border-radius: 10px;
-}
-
-.custom-scrollbar:hover::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.5); /* Stronger on hover */
-}
-
-/* Fix for containers to ensure they don't push off screen */
-.min-h-0 {
-  min-height: 0;
+  /* Sidebar group labels in the landing page's style: small, uppercase, tracked. */
+  .astryx-side-nav-section [id$="-title"] {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
 }

@@ -10,7 +10,7 @@ import Testimonials from "./sections/Testimonials";
 import TopicStrip from "./sections/TopicStrip";
 import TwoSides from "./sections/TwoSides";
 import WhySkillSwap from "./sections/WhySkillSwap";
-import { useLandingTheme } from "./useLandingTheme";
+import { useThemeMode } from "../../lib/themeMode";
 
 /**
  * Public landing page ("/" when signed out, and "/welcome").
@@ -18,7 +18,7 @@ import { useLandingTheme } from "./useLandingTheme";
  * Copy and sample data: ./content.js. One file per section in ./sections.
  */
 export default function LandingPage() {
-  const { theme, toggle } = useLandingTheme();
+  const { theme } = useThemeMode();
 
   return (
     // Respect the OS "reduce motion" setting for every animation on the page.
@@ -30,7 +30,7 @@ export default function LandingPage() {
         >
           Skip to content
         </a>
-        <Navbar theme={theme} onToggleTheme={toggle} />
+        <Navbar />
         <main id="main" tabIndex={-1} className="outline-none">
           <Hero />
           <TopicStrip />

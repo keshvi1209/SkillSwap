@@ -10,7 +10,9 @@ export const searchUsers = async (req, res) => {
       return res.status(200).json({ results: [] });
     }
 
-    const searchRegex = new RegExp(query, "i");
+    // Escape the query so input like "C++" searches literally instead of breaking the regex.
+    const escaped = query.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const searchRegex = new RegExp(escaped, "i");
 
     // 1️⃣ Find matching skills
     const matchingCanteachSkills = await Canteach.find({
@@ -28,6 +30,7 @@ export const searchUsers = async (req, res) => {
 
     // 2️⃣ Find users
     const users = await User.find({
+      _id: { $ne: req.user?.id },
       $or: [
         { name: searchRegex },
         { city: searchRegex },
@@ -37,7 +40,8 @@ export const searchUsers = async (req, res) => {
     })
       .populate("canTeach", "skill")
       .populate("toLearn", "skill")
-      .select("-password")
+      // Only what a result card shows. Never tokens, phone, address or the password hash.
+      .select("name email city state canTeach toLearn")
       .limit(20);
 
     res.status(200).json({
